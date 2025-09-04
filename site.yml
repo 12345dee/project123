@@ -1,0 +1,4 @@
+- hosts: app
+becoceme: yes
+roles:
+- deploy_service

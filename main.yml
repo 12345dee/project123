@@ -1,0 +1,58 @@
+- name: Ensure docker installed
+yum:
+name: docker
+state: present
+when: ansible_os_family == 'RedHat'
+
+
+- name: Ensure docker started
+service:
+name: docker
+state: started
+enabled: true
+
+
+- name: Ensure python3-pip installed
+package:
+name: python3-pip
+state: present
+
+
+- name: Install docker python module
+pip:
+name: docker
+
+
+- name: Pull images
+community.docker.docker_image:
+name: "{{ registry }}/{{ item.key }}:{{ image_tag }}"
+source: pull
+loop: "{{ services|dict2items }}"
+loop_control:
+label: "{{ item.key }}"
+
+
+- name: Ensure containers running
+community.docker.docker_container:
+name: "{{ item.key }}"
+image: "{{ registry }}/{{ item.key }}:{{ image_tag }}"
+state: started
+restart_policy: always
+ports:
+- "{{ item.value.port }}:{{ item.value.port }}"
+env:
+NODE_ENV: production
+loop: "{{ services|dict2items }}"
+loop_control:
+label: "{{ item.key }}"
+
+
+- name: Wait for service health
+uri:
+url: "http://localhost:{{ item.value.port }}/health"
+status_code: 200
+register: health
+until: health.status == 200
+retries: 10
+delay: 5
+loop: "{{ services|dict2items }}"

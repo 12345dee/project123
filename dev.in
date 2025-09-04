@@ -1,0 +1,4 @@
+[app]
+# Replace with actual public IPs of EC2 created by Terraform
+# terraform output will give IPs; add them here or use dynamic inventory
+ec2-1.example.com ansible_user=ec2-user ansible_ssh_private_key_file=~/.ssh/mykey.pem

@@ -1,0 +1,5 @@
+registry: "docker.io/yourdockerhuborg"
+services:
+auth: { port: 3001 }
+catalog: { port: 3002 }
+orders: { port: 3003 }
